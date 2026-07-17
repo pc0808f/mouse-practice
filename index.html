@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滑鼠練習樂園 · 創客營小朋友專用</title>
+<style>
+  :root {
+    --c1: #E8734A; --c1t: #fdeee7;
+    --c2: #3E8E7E; --c2t: #e8f3f0;
+    --c3: #4A7CB8; --c3t: #e9f0f8;
+    --c4: #9159A8; --c4t: #f1e9f5;
+    --c5: #C79A2E; --c5t: #faf3e1;
+    --c6: #2F8F8A; --c6t: #e6f3f2;
+    --ccert: #4a4038; --ccertt: #ece6df;
+    --dark: #33302b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f4f1ea;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: var(--dark);
+    padding: 16px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    color: var(--c1);
+    margin: 8px 0 4px;
+  }
+  .sub {
+    text-align: center;
+    font-size: 13px;
+    color: #8a7f6f;
+    margin-bottom: 20px;
+  }
+
+  /* ---- Story / intro screen ---- */
+  #introScreen {
+    background: #fffdf9;
+    border: 2px solid #e0d5c3;
+    border-radius: 20px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .coach-emoji { font-size: 64px; margin-bottom: 6px; }
+  .coach-bubble {
+    background: var(--c3t);
+    border: 2px solid var(--c3);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 12px 0 18px;
+  }
+  .coach-bubble b { color: var(--c3); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1 1 30%;
+    padding: 10px 4px;
+    border: none;
+    border-radius: 14px;
+    background: #e6e0d3;
+    color: var(--dark);
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .tab.active.t1 { background: var(--c1); color: #fff; }
+  .tab.active.t2 { background: var(--c2); color: #fff; }
+  .tab.active.t3 { background: var(--c3); color: #fff; }
+  .tab.active.t4 { background: var(--c4); color: #fff; }
+  .tab.active.t5 { background: var(--c5); color: #fff; }
+  .tab.active.t6 { background: var(--c6); color: #fff; }
+  .tab.active.t7 { background: var(--ccert); color: #fff; }
+  .tab .stars-mini { display: block; font-size: 11px; margin-top: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  #mainArea { display: none; }
+  #mainArea.active { display: block; }
+
+  .card {
+    background: #fffdf9;
+    border: 2px solid #e0d5c3;
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .coach-line {
+    background: var(--c5t);
+    border-left: 5px solid var(--c5);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .coach-line .who { font-weight: 700; color: #a97f1f; margin-right: 4px; }
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .hud .score { color: var(--c1); }
+  .hud .time { color: var(--c3); }
+
+  button.big {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+  }
+  .btn1 { background: var(--c1); box-shadow: 0 3px 0 #b95230; }
+  .btn2 { background: var(--c2); box-shadow: 0 3px 0 #2b6459; }
+  .btn3 { background: var(--c3); box-shadow: 0 3px 0 #345c87; }
+  .btn4 { background: var(--c4); box-shadow: 0 3px 0 #6d3f83; }
+  .btn5 { background: var(--c5); box-shadow: 0 3px 0 #92721f; }
+  .btn6 { background: var(--c6); box-shadow: 0 3px 0 #1f6864; }
+  button.big:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+  button.big:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: 0 3px 0 rgba(0,0,0,0.2); }
+
+  /* --- Task 1: Coin Click --- */
+  #game1Area {
+    position: relative;
+    height: 340px;
+    background: var(--c1t);
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .coin {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFE9A8, #C79A2E 70%);
+    border: 3px solid #a97f1f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    user-select: none;
+    animation: pop 0.15s ease;
+  }
+  @keyframes pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+
+  /* --- Task 2: Drag Apple --- */
+  #game2Area {
+    position: relative;
+    height: 340px;
+    background: var(--c2t);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .apple {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50% 50% 46% 46%;
+    background: radial-gradient(circle at 35% 30%, #ff8f7a, var(--c1) 70%);
+    border: 3px solid #b95230;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    user-select: none;
+    touch-action: none;
+  }
+  .apple.dragging { cursor: grabbing; z-index: 50; }
+  .basket {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 90px;
+    background: var(--c4);
+    border: 4px solid #6d3f83;
+    border-radius: 0 0 20px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 8px;
+    font-size: 14px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* --- Task 3: Scroll hunt --- */
+  #game3Outer {
+    height: 340px;
+    overflow-y: scroll;
+    background: var(--c3t);
+    border-radius: 14px;
+    position: relative;
+  }
+  #game3Inner {
+    position: relative;
+    height: 1400px;
+    background: linear-gradient(180deg, var(--c3t), #d8e6f2 50%, var(--c3t));
+  }
+  .hidden-item {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #fff;
+    border: 3px solid var(--c3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+  .hidden-item.found { opacity: 0.25; pointer-events: none; }
+
+  /* --- Task 4: Steady-hand wire loop (電流急急樂) --- */
+  #game4Area {
+    position: relative;
+    height: 280px;
+    background: var(--c4t);
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  .g4-ball {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--c1) 75%);
+    border: 3px solid #b95230;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: none;
+    z-index: 10;
+  }
+  .g4-ball.buzz { background: radial-gradient(circle at 35% 30%, #fff, #d33 75%); }
+
+  /* --- Task 5: Multiplication quiz (九九乘法表) --- */
+  #game5Area {
+    background: var(--c5t);
+    border-radius: 14px;
+    padding: 10px;
+    min-height: 300px;
+  }
+  .g5-question {
+    font-size: 34px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--c1);
+    margin: 26px 0 22px;
+  }
+  .g5-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 10px 16px;
+  }
+  .g5-choice {
+    padding: 16px 8px;
+    border-radius: 12px;
+    border: 2.5px solid #e0d5c3;
+    background: #fffdf9;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .g5-choice.correct { background: #d7f0e6; border-color: var(--c2); color: var(--c2); }
+  .g5-choice.wrong { background: #fbe0da; border-color: var(--c1); color: var(--c1); }
+  .g5-choice.disabled { pointer-events: none; }
+
+  /* --- Task 6: 接水管 pipe puzzle --- */
+  #game6Wrap {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    background: var(--c6t);
+    border-radius: 14px;
+    padding: 20px 10px;
+    min-height: 260px;
+  }
+  .g6-endcap { font-size: 34px; position: relative; transition: transform 0.15s; }
+  .g6-endcap.wet { transform: scale(1.15); }
+  #game6Grid {
+    position: relative;
+    width: 280px;
+    height: 210px;
+    background: #fffdf9;
+    border-radius: 10px;
+    border: 2px solid #dcd0bd;
+    flex-shrink: 0;
+  }
+  #game6Grid.solved { border-color: #2f8fd8; box-shadow: 0 0 0 3px rgba(47,143,216,0.25); }
+  .pipe-cell {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    cursor: pointer;
+  }
+  .pipe-cell svg { width: 100%; height: 100%; display: block; }
+  .pipe-cell .pipe-line { stroke: #b9aebf; stroke-width: 14; stroke-linecap: round; transition: stroke 0.15s; }
+  .pipe-cell.filled .pipe-line { stroke: #2f8fd8; }
+  .pipe-cell:hover .pipe-line { stroke: #9159A8; }
+  .pipe-cell.filled:hover .pipe-line { stroke: #2f8fd8; }
+
+  .msg {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 10px;
+    min-height: 22px;
+    color: var(--c2);
+  }
+  .stars-earned {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 4px;
+    margin-top: 6px;
+    min-height: 34px;
+  }
+  .instructions {
+    font-size: 13px;
+    color: #8a7f6f;
+    text-align: center;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .controls { text-align: center; margin-top: 12px; }
+
+  /* --- Certificate --- */
+  #certCard {
+    text-align: center;
+    background: linear-gradient(160deg, #fffdf9, var(--c5t));
+    border: 3px solid var(--c5);
+  }
+  #certCard .medal { font-size: 70px; }
+  #certCard h2 { color: var(--c5); margin: 6px 0 2px; font-size: 20px; }
+  #certNameInput {
+    font-size: 18px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 2px solid #e0d5c3;
+    text-align: center;
+    width: 220px;
+    margin: 10px 0;
+  }
+  .cert-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--c1);
+    margin: 8px 0;
+  }
+  .cert-total-stars {
+    font-size: 22px;
+    letter-spacing: 2px;
+    margin: 10px 0;
+  }
+  .task-star-row {
+    display: flex;
+    justify-content: space-between;
+    max-width: 360px;
+    margin: 4px auto;
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🖱️ 滑鼠練習樂園</h1>
+  <div class="sub">創客營小朋友專用 · 沒有廣告、沒有奇怪的東西，安心玩！</div>
+
+  <!-- STORY / INTRO SCREEN -->
+  <div id="introScreen">
+    <div class="coach-emoji">🤖</div>
+    <div class="coach-bubble">
+      嗶嗶——歡迎來到創客訓練基地！我是機器人教練<b>「小創」</b>🤖<br><br>
+      再過幾天，你就要正式加入 <b>3D 列印創客營</b> 了！<br>
+      不過在那之前，你的手要先跟滑鼠變成好朋友才行——<br><br>
+      完成下面 <b>6 個小任務</b>，我就會發給你<b>「操作員證」</b>，證明你已經準備好了！
+    </div>
+    <button class="big btn5" onclick="enterGame()">🚀 開始訓練！</button>
+  </div>
+
+  <!-- MAIN GAME AREA -->
+  <div id="mainArea">
+    <div class="tabs">
+      <button class="tab t1 active" onclick="showPanel(1)">🪙 任務一<span class="stars-mini" id="tabstar1"></span></button>
+      <button class="tab t2" onclick="showPanel(2)">🍎 任務二<span class="stars-mini" id="tabstar2"></span></button>
+      <button class="tab t3" onclick="showPanel(3)">🔍 任務三<span class="stars-mini" id="tabstar3"></span></button>
+      <button class="tab t4" onclick="showPanel(4)">⚡ 任務四<span class="stars-mini" id="tabstar4"></span></button>
+      <button class="tab t5" onclick="showPanel(5)">🔢 任務五<span class="stars-mini" id="tabstar5"></span></button>
+      <button class="tab t6" onclick="showPanel(6)">🚰 任務六<span class="stars-mini" id="tabstar6"></span></button>
+      <button class="tab t7" onclick="showPanel(7)">🎓 操作員證</button>
+    </div>
+
+    <!-- TASK 1: Coin click -->
+    <div class="panel active" id="panel1">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「機器人要充電，幫我點亮這些能量球！」</div>
+        <div class="instructions">用滑鼠<b>單擊</b>能量球，限時 20 秒，慢慢點、點到 6 個以上就過關！</div>
+        <div class="hud">
+          <div class="score">分數：<span id="g1score">0</span></div>
+          <div class="time">時間：<span id="g1time">20</span> 秒</div>
+        </div>
+        <div id="game1Area"></div>
+        <div class="controls"><button class="big btn1" onclick="startGame1()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g1msg"></div>
+        <div class="stars-earned" id="g1stars"></div>
+      </div>
+    </div>
+
+    <!-- TASK 2: Drag apple -->
+    <div class="panel" id="panel2">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「幫我把零件拖回工具箱，上課選取模型就靠這招！」</div>
+        <div class="instructions">按住蘋果<b>不放</b>，拖到下面的籃子裡放開，全部拖完就過關！</div>
+        <div class="hud">
+          <div class="score">已收集：<span id="g2score">0</span> / <span id="g2total">5</span></div>
+        </div>
+        <div id="game2Area"></div>
+        <div class="controls"><button class="big btn2" onclick="startGame2()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g2msg"></div>
+        <div class="stars-earned" id="g2stars"></div>
+      </div>
+    </div>
+
+    <!-- TASK 3: Scroll hunt -->
+    <div class="panel" id="panel3">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「倉庫裡藏了寶物，滾動找找看，找到就點它！」</div>
+        <div class="instructions">用滑鼠<b>滾輪</b>（或手指滑動）上下滾動，找到並點擊 5 個藏起來的寶物！</div>
+        <div class="hud">
+          <div class="score">找到：<span id="g3score">0</span> / 5</div>
+        </div>
+        <div id="game3Outer"><div id="game3Inner"></div></div>
+        <div class="controls"><button class="big btn3" onclick="startGame3()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g3msg"></div>
+        <div class="stars-earned" id="g3stars"></div>
+      </div>
+    </div>
+
+    <!-- TASK 4: 電流急急樂 (steady-hand wire loop) -->
+    <div class="panel" id="panel4">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「操作機器手臂時，手要穩穩的！試試看能不能不要『碰壁』～」</div>
+        <div class="instructions">從左邊<b>綠色圓點按住不放</b>，沿著軌道慢慢拖到右邊的旗子，碰到牆壁會扣分，看你能不能穩穩地走到底！</div>
+        <div class="hud">
+          <div class="score">碰壁次數：<span id="g4hits">0</span></div>
+          <div class="time" id="g4status">請按住綠點開始</div>
+        </div>
+        <div id="game4Area"></div>
+        <div class="controls"><button class="big btn4" onclick="startGame4()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g4msg"></div>
+        <div class="stars-earned" id="g4stars"></div>
+      </div>
+    </div>
+
+    <!-- TASK 5: 九九乘法表 quiz -->
+    <div class="panel" id="panel5">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「趁機複習一下九九乘法，動動腦也要動動手指喔！」</div>
+        <div class="instructions">看題目，<b>點擊</b>正確答案，總共 10 題，答對愈多顆星愈多！</div>
+        <div class="hud">
+          <div class="score">第 <span id="g5qnum">0</span> / 10 題</div>
+          <div class="time">答對：<span id="g5correct">0</span></div>
+        </div>
+        <div id="game5Area">
+          <div class="g5-question" id="g5question">— 按下面按鈕開始 —</div>
+          <div class="g5-choices" id="g5choices"></div>
+        </div>
+        <div class="controls"><button class="big btn5" onclick="startGame5()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g5msg"></div>
+        <div class="stars-earned" id="g5stars"></div>
+      </div>
+    </div>
+
+    <!-- TASK 6: 接水管 pipe puzzle -->
+    <div class="panel" id="panel6">
+      <div class="card">
+        <div class="coach-line"><span class="who">🤖 小創：</span>「水管接歪了！請你點一點水管，把它們轉一轉，讓水從水龍頭順利流到水桶裡！」</div>
+        <div class="instructions"><b>點擊</b>水管可以讓它旋轉 90 度，把所有水管接成一條通到水桶的路，轉的次數愈少，星星愈多！</div>
+        <div class="hud">
+          <div class="score">已轉：<span id="g6clicks">0</span> 次</div>
+          <div class="time">狀態：<span id="g6status">尚未開始</span></div>
+        </div>
+        <div id="game6Wrap">
+          <div class="g6-endcap" id="g6Faucet">🚰</div>
+          <div id="game6Grid"></div>
+          <div class="g6-endcap" id="g6Bucket">🪣</div>
+        </div>
+        <div class="controls"><button class="big btn6" onclick="startGame6()">▶️ 開始 / 重新開始</button></div>
+        <div class="msg" id="g6msg"></div>
+        <div class="stars-earned" id="g6stars"></div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE -->
+    <div class="panel" id="panel7">
+      <div class="card" id="certCard">
+        <div class="medal">🏅</div>
+        <h2>創客營操作員證</h2>
+        <div id="certBody">
+          <p style="color:#8a7f6f; font-size:14px;">完成 6 個任務後，這裡就會出現你的操作員證！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_TASKS = 6;
+const gameStarted = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+const stars = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+function enterGame() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('mainArea').classList.add('active');
+  gameStarted[1] = true;
+  startGame1();
+}
+
+function showPanel(n) {
+  for (let i = 1; i <= 7; i++) {
+    document.getElementById('panel' + i).classList.toggle('active', i === n);
+    document.querySelectorAll('.tab')[i-1].classList.toggle('active', i === n);
+  }
+  if (n <= TOTAL_TASKS && !gameStarted[n]) {
+    gameStarted[n] = true;
+    if (n === 1) startGame1();
+    if (n === 2) startGame2();
+    if (n === 3) startGame3();
+    if (n === 4) startGame4();
+    if (n === 5) startGame5();
+    if (n === 6) startGame6();
+  }
+  if (n === 7) renderCertificate();
+}
+
+function starString(n) { return '⭐'.repeat(n) + '☆'.repeat(3 - n); }
+
+function setStars(task, n) {
+  stars[task] = n;
+  document.getElementById('g' + task + 'stars').textContent = n > 0 ? starString(n) : '';
+  document.getElementById('tabstar' + task).textContent = n > 0 ? starString(n) : '';
+  renderCertificate(); // keep the certificate panel in sync even if it's not the active tab right now
+}
+
+/* ---------------- TASK 1: Coin click (slowed down) ---------------- */
+let g1Timer = null, g1Score = 0, g1TimeLeft = 20, g1CoinTimer = null;
+function startGame1() {
+  clearInterval(g1Timer); clearInterval(g1CoinTimer);
+  const area = document.getElementById('game1Area');
+  area.innerHTML = '';
+  g1Score = 0; g1TimeLeft = 20;
+  document.getElementById('g1score').textContent = g1Score;
+  document.getElementById('g1time').textContent = g1TimeLeft;
+  document.getElementById('g1msg').textContent = '';
+  document.getElementById('g1stars').textContent = '';
+
+  function spawnCoin() {
+    const coin = document.createElement('div');
+    coin.className = 'coin';
+    coin.textContent = '🪙';
+    const maxX = Math.max(0, area.clientWidth - 56);
+    const maxY = Math.max(0, area.clientHeight - 56);
+    coin.style.left = Math.random() * maxX + 'px';
+    coin.style.top = Math.random() * maxY + 'px';
+    coin.onclick = () => {
+      g1Score++;
+      document.getElementById('g1score').textContent = g1Score;
+      coin.remove();
+    };
+    area.appendChild(coin);
+    setTimeout(() => coin.remove(), 2100); // coins linger longer now
+  }
+
+  g1CoinTimer = setInterval(spawnCoin, 950); // slower spawn rate
+  spawnCoin();
+
+  g1Timer = setInterval(() => {
+    g1TimeLeft--;
+    document.getElementById('g1time').textContent = g1TimeLeft;
+    if (g1TimeLeft <= 0) {
+      clearInterval(g1Timer); clearInterval(g1CoinTimer);
+      area.innerHTML = '';
+      let n = g1Score >= 6 ? 3 : (g1Score >= 4 ? 2 : 1);
+      setStars(1, n);
+      document.getElementById('g1msg').textContent = `🎉 時間到！這次點到了 ${g1Score} 個能量球！`;
+    }
+  }, 1000);
+}
+
+/* ---------------- TASK 2: Drag apple ---------------- */
+let g2Collected = 0, g2Total = 5, g2StartTime = 0;
+function startGame2() {
+  const area = document.getElementById('game2Area');
+  area.innerHTML = '';
+  g2Collected = 0;
+  g2StartTime = performance.now();
+  document.getElementById('g2score').textContent = g2Collected;
+  document.getElementById('g2total').textContent = g2Total;
+  document.getElementById('g2msg').textContent = '';
+  document.getElementById('g2stars').textContent = '';
+
+  const basket = document.createElement('div');
+  basket.className = 'basket';
+  basket.textContent = '🧺 籃子';
+  area.appendChild(basket);
+
+  const positions = [
+    {left: 20, top: 20}, {left: 100, top: 60}, {left: 190, top: 20},
+    {left: 260, top: 70}, {left: 340, top: 30}
+  ];
+  for (let i = 0; i < g2Total; i++) {
+    const apple = document.createElement('div');
+    apple.className = 'apple';
+    apple.textContent = '🍎';
+    const pos = positions[i % positions.length];
+    apple.style.left = Math.min(pos.left, Math.max(0, area.clientWidth - 60)) + 'px';
+    apple.style.top = pos.top + 'px';
+    makeDraggable(apple, area, basket);
+    area.appendChild(apple);
+  }
+}
+
+function makeDraggable(el, area, basket) {
+  let offsetX, offsetY, dragging = false;
+
+  function pointerDown(e) {
+    dragging = true;
+    el.classList.add('dragging');
+    const rect = el.getBoundingClientRect();
+    const point = e.touches ? e.touches[0] : e;
+    offsetX = point.clientX - rect.left;
+    offsetY = point.clientY - rect.top;
+    e.preventDefault();
+  }
+
+  function pointerMove(e) {
+    if (!dragging) return;
+    const areaRect = area.getBoundingClientRect();
+    const point = e.touches ? e.touches[0] : e;
+    let x = point.clientX - areaRect.left - offsetX;
+    let y = point.clientY - areaRect.top - offsetY;
+    x = Math.max(0, Math.min(area.clientWidth - el.clientWidth, x));
+    y = Math.max(0, Math.min(area.clientHeight - el.clientHeight, y));
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+  }
+
+  function pointerUp() {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove('dragging');
+    const elRect = el.getBoundingClientRect();
+    const basketRect = basket.getBoundingClientRect();
+    const overlap = !(elRect.right < basketRect.left || elRect.left > basketRect.right ||
+                       elRect.bottom < basketRect.top || elRect.top > basketRect.bottom);
+    if (overlap) {
+      el.remove();
+      g2Collected++;
+      document.getElementById('g2score').textContent = g2Collected;
+      if (g2Collected >= g2Total) {
+        const elapsed = (performance.now() - g2StartTime) / 1000;
+        let n = elapsed < 20 ? 3 : (elapsed <= 40 ? 2 : 1);
+        setStars(2, n);
+        document.getElementById('g2msg').textContent = `🎉 太棒了！全部蘋果都收好了！用時 ${elapsed.toFixed(1)} 秒`;
+      }
+    }
+  }
+
+  el.addEventListener('mousedown', pointerDown);
+  window.addEventListener('mousemove', pointerMove);
+  window.addEventListener('mouseup', pointerUp);
+  el.addEventListener('touchstart', pointerDown, {passive: false});
+  window.addEventListener('touchmove', pointerMove, {passive: false});
+  window.addEventListener('touchend', pointerUp);
+}
+
+/* ---------------- TASK 3: Scroll hunt ---------------- */
+let g3Found = 0, g3StartTime = 0;
+function startGame3() {
+  const inner = document.getElementById('game3Inner');
+  const outer = document.getElementById('game3Outer');
+  inner.innerHTML = '';
+  outer.scrollTop = 0;
+  g3Found = 0;
+  g3StartTime = performance.now();
+  document.getElementById('g3score').textContent = g3Found;
+  document.getElementById('g3msg').textContent = '';
+  document.getElementById('g3stars').textContent = '';
+
+  const emojis = ['💎', '⭐', '🔑', '🎁', '🏆'];
+  for (let i = 0; i < emojis.length; i++) {
+    const item = document.createElement('div');
+    item.className = 'hidden-item';
+    item.textContent = emojis[i];
+    item.style.left = (20 + (i % 2) * 200 + Math.random() * 60) + 'px';
+    item.style.top = (100 + i * 260 + Math.random() * 40) + 'px';
+    item.onclick = () => {
+      if (item.classList.contains('found')) return;
+      item.classList.add('found');
+      g3Found++;
+      document.getElementById('g3score').textContent = g3Found;
+      if (g3Found >= emojis.length) {
+        const elapsed = (performance.now() - g3StartTime) / 1000;
+        let n = elapsed < 25 ? 3 : (elapsed <= 45 ? 2 : 1);
+        setStars(3, n);
+        document.getElementById('g3msg').textContent = `🎉 全部寶物都被你找到了！用時 ${elapsed.toFixed(1)} 秒`;
+      }
+    };
+    inner.appendChild(item);
+  }
+}
+
+/* ---------------- TASK 4: 電流急急樂 (steady-hand wire loop) ---------------- */
+const G4_VB_W = 620, G4_VB_H = 280;
+const g4Waypoints = [
+  {x: 40, y: 140}, {x: 150, y: 55}, {x: 260, y: 225},
+  {x: 370, y: 55}, {x: 480, y: 225}, {x: 580, y: 140}
+];
+const G4_TOLERANCE = 24;
+const G4_END_RADIUS = 30;
+const G4_START_RADIUS = 34;
+let g4Dragging = false, g4Hits = 0, g4WasOutside = false, g4Completed = false;
+let g4ListenersAttached = false;
+
+function distToSegment(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const apx = p.x - a.x, apy = p.y - a.y;
+  const lenSq = abx*abx + aby*aby;
+  let t = lenSq > 0 ? (apx*abx + apy*aby) / lenSq : 0;
+  t = Math.max(0, Math.min(1, t));
+  const projx = a.x + t*abx, projy = a.y + t*aby;
+  return Math.hypot(p.x - projx, p.y - projy);
+}
+function distToPath(p) {
+  let min = Infinity;
+  for (let i = 0; i < g4Waypoints.length - 1; i++) {
+    min = Math.min(min, distToSegment(p, g4Waypoints[i], g4Waypoints[i+1]));
+  }
+  return min;
+}
+
+function buildGame4Svg() {
+  const pts = g4Waypoints.map(p => `${p.x},${p.y}`).join(' ');
+  return `
+    <svg viewBox="0 0 ${G4_VB_W} ${G4_VB_H}" width="100%" height="100%" style="display:block;">
+      <polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="${G4_TOLERANCE*2}" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${pts}" fill="none" stroke="#cbb8db" stroke-width="3" stroke-dasharray="6,6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${g4Waypoints[0].x}" cy="${g4Waypoints[0].y}" r="18" fill="#3E8E7E"/>
+      <text x="${g4Waypoints[0].x}" y="${g4Waypoints[0].y+6}" font-size="16" text-anchor="middle">🟢</text>
+      <text x="${g4Waypoints[g4Waypoints.length-1].x}" y="${g4Waypoints[g4Waypoints.length-1].y+9}" font-size="30" text-anchor="middle">🏁</text>
+    </svg>`;
+}
+
+function svgCoordsFromEvent(e, area) {
+  const rect = area.getBoundingClientRect();
+  const point = e.touches ? e.touches[0] : e;
+  const scaleX = G4_VB_W / rect.width;
+  const scaleY = G4_VB_H / rect.height;
+  return { x: (point.clientX - rect.left) * scaleX, y: (point.clientY - rect.top) * scaleY, rect };
+}
+
+function startGame4() {
+  const area = document.getElementById('game4Area');
+  area.innerHTML = buildGame4Svg() + '<div class="g4-ball" id="g4ball"></div>';
+  g4Dragging = false; g4Hits = 0; g4WasOutside = false; g4Completed = false;
+  document.getElementById('g4hits').textContent = g4Hits;
+  document.getElementById('g4status').textContent = '請按住綠點開始';
+  document.getElementById('g4msg').textContent = '';
+  document.getElementById('g4stars').textContent = '';
+
+  if (!g4ListenersAttached) {
+    g4ListenersAttached = true;
+    const areaEl = document.getElementById('game4Area');
+
+    function down(e) {
+      const area2 = document.getElementById('game4Area');
+      const { x, y } = svgCoordsFromEvent(e, area2);
+      const d0 = Math.hypot(x - g4Waypoints[0].x, y - g4Waypoints[0].y);
+      if (d0 <= G4_START_RADIUS && !g4Completed) {
+        g4Dragging = true;
+        g4Hits = 0; g4WasOutside = false;
+        document.getElementById('g4hits').textContent = g4Hits;
+        document.getElementById('g4status').textContent = '走！小心別碰壁～';
+        moveBallTo(x, y);
+        e.preventDefault();
+      }
+    }
+    function moveBallTo(x, y) {
+      const ball = document.getElementById('g4ball');
+      if (!ball) return;
+      const area2 = document.getElementById('game4Area');
+      const rect = area2.getBoundingClientRect();
+      const px = x / G4_VB_W * rect.width;
+      const py = y / G4_VB_H * rect.height;
+      ball.style.left = px + 'px';
+      ball.style.top = py + 'px';
+      ball.style.display = 'block';
+    }
+    function move(e) {
+      if (!g4Dragging || g4Completed) return;
+      const area2 = document.getElementById('game4Area');
+      const { x, y } = svgCoordsFromEvent(e, area2);
+      moveBallTo(x, y);
+      const ball = document.getElementById('g4ball');
+      const d = distToPath({x, y});
+      const outside = d > G4_TOLERANCE;
+      if (outside && !g4WasOutside) {
+        g4Hits++;
+        document.getElementById('g4hits').textContent = g4Hits;
+        if (ball) { ball.classList.add('buzz'); setTimeout(() => ball && ball.classList.remove('buzz'), 250); }
+      }
+      g4WasOutside = outside;
+
+      const endPt = g4Waypoints[g4Waypoints.length - 1];
+      const dEnd = Math.hypot(x - endPt.x, y - endPt.y);
+      if (dEnd <= G4_END_RADIUS) {
+        g4Dragging = false; g4Completed = true;
+        let n = g4Hits === 0 ? 3 : (g4Hits <= 2 ? 2 : 1);
+        setStars(4, n);
+        document.getElementById('g4status').textContent = '完成！';
+        document.getElementById('g4msg').textContent = `🎉 到達終點！這次碰壁 ${g4Hits} 次`;
+      }
+    }
+    function up() {
+      if (g4Dragging && !g4Completed) {
+        g4Dragging = false;
+        const ball = document.getElementById('g4ball');
+        if (ball) ball.style.display = 'none';
+        document.getElementById('g4status').textContent = '鬆手了！請重新從綠點開始';
+      }
+    }
+
+    areaEl.addEventListener('mousedown', down);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    areaEl.addEventListener('touchstart', down, {passive: false});
+    window.addEventListener('touchmove', move, {passive: false});
+    window.addEventListener('touchend', up);
+  }
+}
+
+/* ---------------- TASK 5: 九九乘法表 quiz ---------------- */
+let g5Qnum = 0, g5Correct = 0, g5TotalQ = 10, g5CurrentAnswer = 0;
+function startGame5() {
+  g5Qnum = 0; g5Correct = 0;
+  document.getElementById('g5qnum').textContent = g5Qnum;
+  document.getElementById('g5correct').textContent = g5Correct;
+  document.getElementById('g5msg').textContent = '';
+  document.getElementById('g5stars').textContent = '';
+  nextQuestion5();
+}
+
+function nextQuestion5() {
+  if (g5Qnum >= g5TotalQ) {
+    let n = g5Correct >= 9 ? 3 : (g5Correct >= 6 ? 2 : 1);
+    setStars(5, n);
+    document.getElementById('g5question').textContent = '🎉 全部答完了！';
+    document.getElementById('g5choices').innerHTML = '';
+    document.getElementById('g5msg').textContent = `答對 ${g5Correct} / ${g5TotalQ} 題！`;
+    return;
+  }
+  g5Qnum++;
+  document.getElementById('g5qnum').textContent = g5Qnum;
+  const a = Math.floor(Math.random() * 9) + 1;
+  const b = Math.floor(Math.random() * 9) + 1;
+  g5CurrentAnswer = a * b;
+  document.getElementById('g5question').textContent = `${a} × ${b} = ?`;
+
+  const choices = new Set([g5CurrentAnswer]);
+  while (choices.size < 4) {
+    const delta = Math.floor(Math.random() * 10) - 5;
+    const wrong = g5CurrentAnswer + delta;
+    if (wrong > 0 && wrong !== g5CurrentAnswer) choices.add(wrong);
+  }
+  const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+
+  const box = document.getElementById('g5choices');
+  box.innerHTML = '';
+  arr.forEach(val => {
+    const btn = document.createElement('div');
+    btn.className = 'g5-choice';
+    btn.textContent = val;
+    btn.onclick = () => answerQuestion5(btn, val);
+    box.appendChild(btn);
+  });
+  document.getElementById('g5msg').textContent = '';
+}
+
+function answerQuestion5(btn, val) {
+  const allBtns = document.querySelectorAll('.g5-choice');
+  allBtns.forEach(b => b.classList.add('disabled'));
+  if (val === g5CurrentAnswer) {
+    btn.classList.add('correct');
+    g5Correct++;
+    document.getElementById('g5correct').textContent = g5Correct;
+    document.getElementById('g5msg').textContent = '答對了！🎉';
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (parseInt(b.textContent) === g5CurrentAnswer) b.classList.add('correct'); });
+    document.getElementById('g5msg').textContent = `答錯了，正確答案是 ${g5CurrentAnswer}`;
+  }
+  setTimeout(nextQuestion5, 900);
+}
+
+/* ---------------- TASK 6: 接水管 pipe puzzle ---------------- */
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+const G6_DIRS = ['N', 'E', 'S', 'W']; // clockwise order
+const G6_OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
+const G6_CELL = 70;
+const G6_DELTA = { N: [-1, 0], S: [1, 0], E: [0, 1], W: [0, -1] };
+
+// 5 different level layouts — each a Hamiltonian path over the 3x4 grid,
+// entering at column 0 (faucet side) and exiting at column 3 (bucket side).
+const G6_LEVELS = [
+  [[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3]],
+  [[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2],[2,3],[1,3],[0,3]],
+  [[2,0],[1,0],[0,0],[0,1],[1,1],[2,1],[2,2],[1,2],[0,2],[0,3],[1,3],[2,3]],
+  [[2,0],[2,1],[2,2],[2,3],[1,3],[1,2],[1,1],[1,0],[0,0],[0,1],[0,2],[0,3]],
+  [[0,0],[0,1],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3],[1,3],[1,2],[0,2],[0,3]]
+];
+
+let G6_PATH = G6_LEVELS[0];
+let G6_FWD = [];
+let G6_GRID_INDEX = {};
+
+function g6DirBetween(a, b) {
+  const dr = b[0] - a[0], dc = b[1] - a[1];
+  if (dr === -1) return 'N';
+  if (dr === 1) return 'S';
+  if (dc === 1) return 'E';
+  return 'W';
+}
+
+function g6SetupLevel(path) {
+  G6_PATH = path;
+  G6_FWD = [];
+  for (let i = 0; i < G6_PATH.length - 1; i++) G6_FWD.push(g6DirBetween(G6_PATH[i], G6_PATH[i + 1]));
+  G6_GRID_INDEX = {};
+  G6_PATH.forEach(([r, c], i) => { G6_GRID_INDEX[r + ',' + c] = i; });
+}
+
+let g6Base = [];   // baseOpens[i] = [dir, dir] target open sides (solved state)
+let g6Rot = [];    // current rotation step (0-3) per cell
+let g6Clicks = 0;
+let g6Solved = false;
+
+function g6RotateDir(dir, times) {
+  const idx = (G6_DIRS.indexOf(dir) + times) % 4;
+  return G6_DIRS[idx];
+}
+
+function g6EffectiveOpens(i) {
+  return g6Base[i].map(d => g6RotateDir(d, g6Rot[i]));
+}
+
+function g6SetEqual(a, b) {
+  const sa = [...a].sort().join(',');
+  const sb = [...b].sort().join(',');
+  return sa === sb;
+}
+
+function g6BuildBase() {
+  const n = G6_PATH.length;
+  const base = [];
+  for (let i = 0; i < n; i++) {
+    const d1 = i === 0 ? 'W' : G6_OPP[G6_FWD[i - 1]];
+    const d2 = i === n - 1 ? 'E' : G6_FWD[i];
+    base.push([d1, d2]);
+  }
+  return base;
+}
+
+function g6PointFor(dir) {
+  if (dir === 'N') return { x: 35, y: 0 };
+  if (dir === 'S') return { x: 35, y: 70 };
+  if (dir === 'E') return { x: 70, y: 35 };
+  return { x: 0, y: 35 }; // W
+}
+
+function g6RenderCell(i) {
+  const el = document.querySelector(`.pipe-cell[data-i="${i}"]`);
+  if (!el) return;
+  const opens = g6EffectiveOpens(i);
+  const p1 = g6PointFor(opens[0]);
+  const p2 = g6PointFor(opens[1]);
+  el.innerHTML = `<svg viewBox="0 0 70 70">
+    <line class="pipe-line" x1="35" y1="35" x2="${p1.x}" y2="${p1.y}"/>
+    <line class="pipe-line" x1="35" y1="35" x2="${p2.x}" y2="${p2.y}"/>
+  </svg>`;
+}
+
+function g6CheckWin() {
+  for (let i = 0; i < g6Base.length; i++) {
+    if (!g6SetEqual(g6EffectiveOpens(i), g6Base[i])) return false;
+  }
+  return true;
+}
+
+// flood-fill from the source (cell 0's west side) through matching, connected pipes
+function g6ComputeFilled() {
+  const filled = new Set();
+  const startOpens = g6EffectiveOpens(0);
+  if (!startOpens.includes('W')) return filled;
+  filled.add(0);
+  const queue = [0];
+  while (queue.length) {
+    const cur = queue.shift();
+    const [r, c] = G6_PATH[cur];
+    const opens = g6EffectiveOpens(cur);
+    for (const d of opens) {
+      const [dr, dc] = G6_DELTA[d];
+      const nr = r + dr, nc = c + dc;
+      const key = nr + ',' + nc;
+      if (!(key in G6_GRID_INDEX)) continue;
+      const nIdx = G6_GRID_INDEX[key];
+      if (filled.has(nIdx)) continue;
+      const nOpens = g6EffectiveOpens(nIdx);
+      if (nOpens.includes(G6_OPP[d])) {
+        filled.add(nIdx);
+        queue.push(nIdx);
+      }
+    }
+  }
+  return filled;
+}
+
+function g6UpdateFilled() {
+  const filled = g6ComputeFilled();
+  document.querySelectorAll('.pipe-cell').forEach(el => {
+    const i = Number(el.dataset.i);
+    el.classList.toggle('filled', filled.has(i));
+  });
+  document.getElementById('g6Faucet').classList.toggle('wet', filled.size > 0);
+  const lastIdx = G6_PATH.length - 1;
+  const reachedBucket = filled.has(lastIdx) && g6EffectiveOpens(lastIdx).includes('E');
+  document.getElementById('g6Bucket').classList.toggle('wet', reachedBucket);
+}
+
+function g6OnClick(i) {
+  if (g6Solved) return;
+  g6Rot[i] = (g6Rot[i] + 1) % 4;
+  g6Clicks++;
+  document.getElementById('g6clicks').textContent = g6Clicks;
+  g6RenderCell(i);
+  g6UpdateFilled();
+  if (g6CheckWin()) {
+    g6Solved = true;
+    document.getElementById('g6status').textContent = '✅ 接通了！';
+    document.getElementById('game6Grid').classList.add('solved');
+    let n = g6Clicks <= 16 ? 3 : (g6Clicks <= 26 ? 2 : 1);
+    setStars(6, n);
+    document.getElementById('g6msg').textContent = `🎉 水管接通了！總共轉了 ${g6Clicks} 次。`;
+    document.getElementById('g6stars').textContent = '';
+  }
+}
+
+function startGame6() {
+  g6SetupLevel(G6_LEVELS[randInt(0, G6_LEVELS.length - 1)]);
+  g6Base = g6BuildBase();
+  g6Rot = g6Base.map(() => randInt(0, 3));
+  g6Clicks = 0;
+  g6Solved = false;
+  document.getElementById('g6clicks').textContent = 0;
+  document.getElementById('g6status').textContent = '進行中';
+  document.getElementById('g6msg').textContent = '';
+  document.getElementById('g6stars').textContent = '';
+
+  const grid = document.getElementById('game6Grid');
+  grid.classList.remove('solved');
+  grid.innerHTML = '';
+  G6_PATH.forEach(([row, col], i) => {
+    const cell = document.createElement('div');
+    cell.className = 'pipe-cell';
+    cell.dataset.i = i;
+    cell.style.left = (col * G6_CELL) + 'px';
+    cell.style.top = (row * G6_CELL) + 'px';
+    cell.onclick = () => g6OnClick(i);
+    grid.appendChild(cell);
+  });
+  for (let i = 0; i < G6_PATH.length; i++) g6RenderCell(i);
+
+  // avoid an accidental already-solved starting state
+  if (g6CheckWin()) {
+    g6Rot[0] = (g6Rot[0] + 1) % 4;
+    g6RenderCell(0);
+  }
+
+  // align the faucet / bucket icons with the actual entry & exit rows of the pipe path
+  const entryRow = G6_PATH[0][0];
+  const exitRow = G6_PATH[G6_PATH.length - 1][0];
+  document.getElementById('g6Faucet').style.marginTop = (entryRow * G6_CELL + G6_CELL / 2 - 17) + 'px';
+  document.getElementById('g6Bucket').style.marginTop = (exitRow * G6_CELL + G6_CELL / 2 - 17) + 'px';
+
+  g6UpdateFilled();
+}
+
+/* ---------------- CERTIFICATE ---------------- */
+const TASK_LABELS = { 1: '🪙 任務一', 2: '🍎 任務二', 3: '🔍 任務三', 4: '⚡ 任務四', 5: '🔢 任務五', 6: '🚰 任務六' };
+function renderCertificate() {
+  const body = document.getElementById('certBody');
+  const done = [1,2,3,4,5,6].every(i => stars[i] > 0);
+  const rows = [1,2,3,4,5,6].map(i =>
+    `<div class="task-star-row"><span>${TASK_LABELS[i]}</span><span>${stars[i] > 0 ? starString(stars[i]) : '尚未完成'}</span></div>`
+  ).join('');
+
+  if (!done) {
+    body.innerHTML = `
+      <p style="color:#8a7f6f; font-size:14px;">還差一點點！完成全部 6 個任務，操作員證就會出現喔～</p>
+      ${rows}
+    `;
+    return;
+  }
+  const total = stars[1] + stars[2] + stars[3] + stars[4] + stars[5] + stars[6];
+  body.innerHTML = `
+    <p style="font-size:14px;">恭喜完成全部訓練！請家長幫忙輸入孩子的名字：</p>
+    <input id="certNameInput" type="text" placeholder="輸入名字" maxlength="12" oninput="updateCertName()">
+    <div class="cert-name" id="certNameDisplay"></div>
+    ${rows}
+    <div class="cert-total-stars">總星數：${'⭐'.repeat(total)}（${total} / 18）</div>
+    <p style="font-size:13px; color:#8a7f6f;">小創教練說：「歡迎正式加入 3D 列印創客營！」🤖🎉</p>
+  `;
+}
+
+function updateCertName() {
+  const name = document.getElementById('certNameInput').value.trim();
+  document.getElementById('certNameDisplay').textContent = name ? `🏅 ${name}　操作員` : '';
+}
+</script>
+</body>
+</html>
